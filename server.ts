@@ -4,7 +4,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import express from 'express';
-import { createServer as createViteServer } from 'vite';
 import {
   buildCommercialLeadRecord,
   MAX_IMAGE_BYTES,
@@ -19,7 +18,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const IS_PRODUCTION =
+  process.env.NODE_ENV === 'production' || Boolean(process.env.K_SERVICE);
 
 const DATA_DIR = path.resolve(__dirname, 'data');
 const UPLOADS_DIR = path.resolve(DATA_DIR, 'uploads');
@@ -230,6 +230,10 @@ async function startServer() {
   // Allow up to 8 MB JSON payload to safely accommodate a single base64-encoded <=5 MB sample image
   app.use(express.json({ limit: '8mb' }));
 
+  app.get('/api/health', (_req, res) => {
+    res.status(200).json({ ok: true });
+  });
+
   // SEO: robots.txt
   app.get('/robots.txt', (req, res) => {
     const baseUrl = getBaseUrl(req);
@@ -331,6 +335,7 @@ async function startServer() {
   });
 
   if (!IS_PRODUCTION) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
