@@ -1,0 +1,8 @@
+{
+  "name": "Solvix Studio",
+  "description": "International digital agency offering professional photo enhancement, custom small business websites, landing pages, and creative digital solutions worldwide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
